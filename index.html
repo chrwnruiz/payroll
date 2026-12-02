@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sweldo Setup — iOS 27 Glass Payroll Wizard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --indigo-primary: #5664F5;
+      --indigo-deep: #3F4DE0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 20% 15%, #ECEFFF 0%, #F7F8FC 48%, #E7ECFF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    /* Static Lightweight Ambient Glows */
+    .ambient-orb-1 {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(99, 115, 255, 0.16) 0%, rgba(99, 115, 255, 0) 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-orb-2 {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(139, 152, 255, 0.14) 0%, rgba(139, 152, 255, 0) 70%);
+      bottom: -100px;
+      left: -80px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main iOS Device Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #F4F6FF 0%, #FFFFFF 52%, #F1F4FF 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        min-height: 820px;
+        max-height: 880px;
+        border-radius: 44px;
+        box-shadow:
+          0 28px 64px -16px rgba(45, 58, 130, 0.16),
+          0 0 0 1px rgba(255, 255, 255, 0.95),
+          inset 0 1px 1px rgba(255, 255, 255, 1);
+      }
+    }
+
+    /* iOS 27 Apple Music-Style Full-Bleed Atmospheric Weather Header */
+    .weather-hero-bleed {
+      position: relative;
+      height: 244px;
+      margin: -8px -20px 0 -20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 20px 22px 20px;
+      user-select: none;
+    }
+
+    .weather-hero-dissolve {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 23, 42, 0.14) 0%,
+        rgba(15, 23, 42, 0.03) 42%,
+        rgba(247, 249, 255, 0.72) 78%,
+        #F7F9FF 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Hero Floating Frosted Glass Pill */
+    .hero-glass-pill {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.16) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.50);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.18s var(--spring);
+      cursor: pointer;
+    }
+
+    .hero-glass-pill:active {
+      transform: scale(0.95);
+    }
+
+    /* Lightweight GPU Atmospheric Animations */
+    @keyframes sunRayPulse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate3d(0, -4px, 0) scale(1.05); opacity: 1; }
+    }
+
+    @keyframes cloudDrift {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(10px, -3px, 0); }
+    }
+
+    @keyframes rainFall {
+      0% { transform: translate3d(6px, -14px, 0); opacity: 0.25; }
+      50% { opacity: 0.75; }
+      100% { transform: translate3d(-8px, 22px, 0); opacity: 0.2; }
+    }
+
+    .anim-sun-rays {
+      will-change: transform, opacity;
+      animation: sunRayPulse 6s ease-in-out infinite;
+    }
+
+    .anim-cloud-drift {
+      will-change: transform;
+      animation: cloudDrift 8s ease-in-out infinite;
+    }
+
+    .anim-rain-fall {
+      will-change: transform, opacity;
+      animation: rainFall 2.4s linear infinite;
+    }
+
+    /* Ultra-Smooth 60fps iOS 27 Liquid Glass Surface */
+    .liquid-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 248, 255, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 8px 22px -6px rgba(88, 101, 242, 0.10),
+        inset 0 1px 0 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 2px rgba(99, 115, 255, 0.05);
+      transition: transform 0.16s var(--spring), border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .liquid-glass-interactive {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .liquid-glass-interactive:active {
+      transform: scale(0.985);
+    }
+
+    /* Selected Glass Card State (Instant In-Place Highlight) */
+    .glass-card-selected {
+      background: linear-gradient(145deg, rgba(238, 241, 255, 0.98) 0%, rgba(226, 232, 255, 0.94) 100%);
+      border: 1.5px solid rgba(86, 100, 245, 0.75);
+      box-shadow:
+        0 10px 24px -6px rgba(86, 100, 245, 0.22),
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    /* Modern iOS 27 Liquid Glass Bottom Navigation Dock */
+    .glass-nav-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 246, 255, 0.96) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 -10px 28px -10px rgba(67, 81, 168, 0.08);
+    }
+
+    /* Modern iOS 27 Liquid Glass Primary Pill CTA */
+    .btn-liquid-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.96) 0%, rgba(79, 70, 229, 0.94) 60%, rgba(67, 56, 202, 0.98) 100%);
+      color: #FFFFFF;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 10px 24px -5px rgba(91, 108, 249, 0.44),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 4px rgba(30, 27, 75, 0.25);
+      transition: transform 0.18s var(--spring), box-shadow 0.18s var(--spring);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-liquid-primary::before {
+      content: '';
+      position: absolute;
+      top: 1px;
+      left: 6%;
+      right: 6%;
+      height: 46%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.02) 100%);
+      pointer-events: none;
+    }
+
+    .btn-liquid-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-chevron-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .btn-liquid-primary:hover .btn-chevron-orb {
+      transform: translateX(2px);
+    }
+
+    /* Circular / Pill Frosted Glass Secondary Button */
+    .btn-liquid-secondary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 244, 255, 0.90) 100%);
+      color: #374151;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 6px 16px -4px rgba(55, 65, 81, 0.10),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -1px 2px rgba(99, 102, 241, 0.06);
+      transition: transform 0.18s var(--spring);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-liquid-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* Step Slide Animations (ONLY triggered on step navigation) */
+    @keyframes slideInForward {
+      from { opacity: 0; transform: translate3d(20px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes slideInBackward {
+      from { opacity: 0; transform: translate3d(-20px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .animate-step-forward {
+      will-change: transform, opacity;
+      animation: slideInForward 0.28s var(--spring) forwards;
+    }
+
+    .animate-step-backward {
+      will-change: transform, opacity;
+      animation: slideInBackward 0.28s var(--spring) forwards;
+    }
+
+    /* Floating 3D Glass Card Artwork Animation on Welcome Screen */
+    @keyframes floatCardSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-14deg); }
+      50% { transform: translate3d(0, -7px, 0) rotate(-12.5deg); }
+    }
+
+    @keyframes floatCardMid {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-14deg); }
+      50% { transform: translate3d(0, -4px, 0) rotate(-15deg); }
+    }
+
+    @keyframes pulseSparkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      50% { transform: scale(1.18) rotate(10deg); opacity: 1; }
+    }
+
+    .hero-card-top {
+      will-change: transform;
+      animation: floatCardSlow 5.5s ease-in-out infinite;
+    }
+
+    .hero-card-mid {
+      will-change: transform;
+      animation: floatCardMid 6.2s ease-in-out infinite;
+    }
+
+    .sparkle-twinkle {
+      will-change: transform, opacity;
+      animation: pulseSparkle 3.2s ease-in-out infinite;
+    }
+
+    input[type="time"], input[type="date"], input[type="number"], input[type="text"], select {
+      outline: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-orb-1"></div>
+  <div class="ambient-orb-2"></div>
+
+  <!-- Main iOS App Shell -->
+  <main class="app-shell" id="appShell">
+    <!-- Confetti Canvas Overlay -->
+    <canvas id="confettiCanvas" class="pointer-events-none fixed inset-0 z-50 w-full h-full"></canvas>
+
+    <!-- Top Navigation Header (Shown on Steps 8..10) -->
+    <header id="topNav" class="hidden px-5 pt-5 pb-2 flex items-center justify-between z-20">
+      <button onclick="prevStep()" aria-label="Back" class="btn-liquid-secondary w-9 h-9 rounded-full flex items-center justify-center text-gray-700">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <!-- Segmented Progress Pills -->
+      <div id="progressBar" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass"></div>
+
+      <button onclick="resetWizardPrompt()" class="btn-liquid-secondary px-3 h-9 text-[11px] font-semibold text-indigo-600 rounded-full">
+        Reset
+      </button>
+    </header>
+
+    <!-- Main Scrollable Wizard Content Area -->
+    <section id="wizardContent" class="flex-1 flex flex-col px-5 pt-2 pb-4 overflow-y-auto no-scrollbar z-10"></section>
+
+    <!-- Modern iOS 27 Liquid Glass Floating Bottom Navigation Dock -->
+    <footer id="bottomNavDock" class="hidden glass-nav-dock px-5 py-3.5 z-20"></footer>
+  </main>
+
+  <!-- Floating Toast Message Pill -->
+  <div id="toastPill" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-full bg-gray-900/90 text-white text-xs font-semibold shadow-xl flex items-center gap-2">
+      <span id="toastText">Saved</span>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-5">
+    <div class="liquid-glass rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 font-extrabold text-lg">
+        ↺
+      </div>
+      <h3 class="text-base font-extrabold text-gray-900">Start a New Week?</h3>
+      <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+        Mabubura ang kasalukuyang shifts at C.A. deductions para makapagsimula ulit sa Monday.
+      </p>
+      <div class="mt-5 flex gap-2.5">
+        <button onclick="closeResetModal()" class="btn-liquid-secondary flex-1 py-2.5 text-xs font-bold">
+          Cancel
+        </button>
+        <button onclick="confirmReset()" class="btn-liquid-primary flex-1 py-2.5 text-xs font-bold">
+          Reset Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, WEATHER MOODS & APPLICATION STATE
+    // =========================================================================
+    const DEFAULT_HOURLY_RATE = 59.50;
+
+    const WEATHER_MOODS = {
+      sunny: {
+        label: 'Sunny',
+        temp: '32°C',
+        skyBg: 'linear-gradient(155deg, #0284C7 0%, #38BDF8 44%, #FDE047 88%, #FEF9C3 100%)',
+        pillText: '☀️ Sunny'
+      },
+      partly: {
+        label: 'Partly Cloudy',
+        temp: '29°C',
+        skyBg: 'linear-gradient(155deg, #2563EB 0%, #60A5FA 48%, #BAE6FD 85%, #F0F9FF 100%)',
+        pillText: '⛅ Partly Cloudy'
+      },
+      breezy: {
+        label: 'Breezy',
+        temp: '28°C',
+        skyBg: 'linear-gradient(155deg, #0D9488 0%, #2DD4BF 48%, #99F6E4 86%, #F0FDFA 100%)',
+        pillText: '🍃 Breezy'
+      },
+      rain: {
+        label: 'Light Rain',
+        temp: '26°C',
+        skyBg: 'linear-gradient(155deg, #1E293B 0%, #334155 46%, #64748B 84%, #E2E8F0 100%)',
+        pillText: '🌧️ Light Rain'
+      },
+      sunset: {
+        label: 'Warm Sunset',
+        temp: '31°C',
+        skyBg: 'linear-gradient(155deg, #4F46E5 0%, #EC4899 45%, #FB923C 84%, #FFEDD5 100%)',
+        pillText: '🌅 Sunset'
+      },
+      clear: {
+        label: 'Clear Skies',
+        temp: '33°C',
+        skyBg: 'linear-gradient(155deg, #1D4ED8 0%, #3B82F6 46%, #93C5FD 85%, #EFF6FF 100%)',
+        pillText: '🌤️ Clear Skies'
+      },
+      starry: {
+        label: 'Calm Night',
+        temp: '27°C',
+        skyBg: 'linear-gradient(155deg, #1E1B4B 0%, #4338CA 46%, #818CF8 84%, #EEF2FF 100%)',
+        pillText: '✨ Calm'
+      }
+    };
+
+    const WEATHER_MOOD_KEYS = ['sunny', 'partly', 'breezy', 'rain', 'sunset', 'clear', 'starry'];
+
+    const DAY_THEMES = [
+      { dayName: 'Monday',    short: 'Mon', defaultMood: 'sunny' },
+      { dayName: 'Tuesday',   short: 'Tue', defaultMood: 'partly' },
+      { dayName: 'Wednesday', short: 'Wed', defaultMood: 'rain' },
+      { dayName: 'Thursday',  short: 'Thu', defaultMood: 'breezy' },
+      { dayName: 'Friday',    short: 'Fri', defaultMood: 'sunset' },
+      { dayName: 'Saturday',  short: 'Sat', defaultMood: 'clear' },
+      { dayName: 'Sunday',    short: 'Sun', defaultMood: 'starry' }
+    ];
+
+    function getMondayOfCurrentWeek() {
+      const now = new Date();
+      const day = now.getDay();
+      const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(now.getFullYear(), now.getMonth(), diff);
+      const y = monday.getFullYear();
+      const m = String(monday.getMonth() + 1).padStart(2, '0');
+      const d = String(monday.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let state = {
+      step: 0, // 0: Welcome, 1..7: Mon..Sun, 8: Overview, 9: C.A. Prompt & List, 10: Final Sweldo
+      direction: 'forward',
+      weekStart: getMondayOfCurrentWeek(),
+      hourlyRate: DEFAULT_HOURLY_RATE,
+      days: [],
+      hasDeductions: null, // null | false | true
+      deductions: [],
+      showBreakdownDetails: true
+    };
+
+    // =========================================================================
+    // 2. PHILIPPINE DOLE HOLIDAY AUTO-DETECTION ENGINE
+    // =========================================================================
+    function detectDoleHoliday(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = dateObj.getMonth() + 1;
+      const day = dateObj.getDate();
+      const mmdd = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const yyyymmdd = `${year}-${mmdd}`;
+
+      const fixedRegular = {
+        '01-01': "New Year's Day",
+        '04-09': 'Araw ng Kagitingan',
+        '05-01': 'Labor Day',
+        '06-12': 'Independence Day',
+        '11-30': 'Bonifacio Day',
+        '12-25': 'Christmas Day',
+        '12-30': 'Rizal Day'
+      };
+
+      const fixedSpecial = {
+        '08-21': 'Ninoy Aquino Day',
+        '11-01': "All Saints' Day",
+        '11-02': "All Souls' Day",
+        '12-08': 'Feast of the Immaculate Conception',
+        '12-24': 'Christmas Eve',
+        '12-31': 'Last Day of the Year'
+      };
+
+      const movableHolidays = {
+        '2025-01-29': { name: 'Chinese New Year', type: 'special', multiplier: 1.30 },
+        '2025-04-01': { name: "Eid'l Fitr", type: 'regular', multiplier: 2.00 },
+        '2025-04-17': { name: 'Maundy Thursday', type: 'regular', multiplier: 2.00 },
+        '2025-04-18': { name: 'Good Friday', type: 'regular', multiplier: 2.00 },
+        '2025-04-19': { name: 'Black Saturday', type: 'special', multiplier: 1.30 },
+        '2025-06-06': { name: "Eid'l Adha", type: 'regular', multiplier: 2.00 },
+        '2025-08-25': { name: 'National Heroes Day', type: 'regular', multiplier: 2.00 },
+
+        '2026-02-17': { name: 'Chinese New Year', type: 'special', multiplier: 1.30 },
+        '2026-03-20': { name: "Eid'l Fitr", type: 'regular', multiplier: 2.00 },
+        '2026-04-02': { name: 'Maundy Thursday', type: 'regular', multiplier: 2.00 },
+        '2026-04-03': { name: 'Good Friday', type: 'regular', multiplier: 2.00 },
+        '2026-04-04': { name: 'Black Saturday', type: 'special', multiplier: 1.30 },
+        '2026-05-27': { name: "Eid'l Adha", type: 'regular', multiplier: 2.00 },
+        '2026-08-31': { name: 'National Heroes Day', type: 'regular', multiplier: 2.00 },
+
+        '2027-02-06': { name: 'Chinese New Year', type: 'special', multiplier: 1.30 },
+        '2027-03-10': { name: "Eid'l Fitr", type: 'regular', multiplier: 2.00 },
+        '2027-03-25': { name: 'Maundy Thursday', type: 'regular', multiplier: 2.00 },
+        '2027-03-26': { name: 'Good Friday', type: 'regular', multiplier: 2.00 },
+        '2027-03-27': { name: 'Black Saturday', type: 'special', multiplier: 1.30 },
+        '2027-08-30': { name: 'National Heroes Day', type: 'regular', multiplier: 2.00 }
+      };
+
+      if (movableHolidays[yyyymmdd]) return movableHolidays[yyyymmdd];
+      if (fixedRegular[mmdd]) return { name: fixedRegular[mmdd], type: 'regular', multiplier: 2.00 };
+      if (fixedSpecial[mmdd]) return { name: fixedSpecial[mmdd], type: 'special', multiplier: 1.30 };
+
+      if (month === 8 && dateObj.getDay() === 1 && day >= 25) {
+        return { name: 'National Heroes Day', type: 'regular', multiplier: 2.00 };
+      }
+      return null;
+    }
+
+    function initDaysFromWeekStart(startDateStr) {
+      const base = new Date(startDateStr + 'T00:00:00');
+      const newDays = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        const holiday = detectDoleHoliday(d);
+        const existing = state.days[i];
+
+        newDays.push({
+          index: i,
+          dateObj: d,
+          dateStr: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          shortDate: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          shiftType: existing ? existing.shiftType : 'AM',
+          timeIn: existing ? existing.timeIn : '06:00',
+          timeOut: existing ? existing.timeOut : '14:30',
+          isEditingTime: false,
+          weatherMood: existing ? existing.weatherMood : DAY_THEMES[i].defaultMood,
+          detectedHoliday: holiday,
+          holidayMode: holiday ? holiday.type : 'none',
+          holidayName: holiday ? holiday.name : '',
+          holidayApproved: holiday ? true : false
+        });
+      }
+      state.days = newDays;
+    }
+
+    initDaysFromWeekStart(state.weekStart);
+
+    // =========================================================================
+    // 3. PAYROLL CALCULATION & FORMATTING HELPERS
+    // =========================================================================
+    function getDayEffectiveHours(day) {
+      if (!day || day.shiftType === 'REST') return 0;
+      const [inH, inM] = day.timeIn.split(':').map(Number);
+      const [outH, outM] = day.timeOut.split(':').map(Number);
+      let startMins = inH * 60 + inM;
+      let endMins = outH * 60 + outM;
+      if (endMins <= startMins) {
+        endMins += 24 * 60;
+      }
+      const hours = (endMins - startMins) / 60;
+      return Math.round(hours * 100) / 100;
+    }
+
+    function getDayMultiplier(day) {
+      if (!day || day.shiftType === 'REST') return 0;
+      if (day.holidayMode === 'none' || !day.holidayApproved) return 1.0;
+      return day.holidayMode === 'regular' ? 2.0 : 1.3;
+    }
+
+    function calculateFullPayroll() {
+      let totalHours = 0;
+      let basePayTotal = 0;
+      let holidayPremiumTotal = 0;
+
+      const dayBreakdown = state.days.map((day, idx) => {
+        const hours = getDayEffectiveHours(day);
+        const multiplier = getDayMultiplier(day);
+        const basePay = hours * state.hourlyRate;
+        const totalDayPay = basePay * multiplier;
+        const premium = totalDayPay - basePay;
+
+        totalHours += hours;
+        basePayTotal += basePay;
+        holidayPremiumTotal += premium;
+
+        return {
+          ...day,
+          theme: DAY_THEMES[idx],
+          hours,
+          multiplier,
+          basePay,
+          totalDayPay
+        };
+      });
+
+      const grossPay = basePayTotal + holidayPremiumTotal;
+      const totalDeductions = state.deductions.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      const netPay = Math.max(0, grossPay - totalDeductions);
+
+      return {
+        totalHours: Math.round(totalHours * 100) / 100,
+        basePayTotal,
+        holidayPremiumTotal,
+        grossPay,
+        totalDeductions,
+        netPay,
+        dayBreakdown
+      };
+    }
+
+    function formatPeso(amount) {
+      return '₱' + Number(amount || 0).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function format12Hour(time24) {
+      if (!time24) return '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    // =========================================================================
+    // 4. SVG ARTWORK & SHIFT ICONS
+    // =========================================================================
+    function getShiftIconSVG(type, size = 22) {
+      if (type === 'AM') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="#F59E0B" fill-opacity="0.25"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+      }
+      if (type === 'PM') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="#4F46E5" fill-opacity="0.22"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" fill="#10B981" fill-opacity="0.18"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`;
+    }
+
+    function getAtmosphericArtworkSVG(moodKey) {
+      switch (moodKey) {
+        case 'sunny':
+        case 'clear':
+          return `
+            <svg class="anim-sun-rays absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 430 250" fill="none" preserveAspectRatio="xMidYMid slice">
+              <circle cx="345" cy="52" r="95" fill="url(#sunGlow)" />
+              <circle cx="345" cy="52" r="42" fill="#FEF08A" fill-opacity="0.75" />
+              <circle cx="95" cy="82" r="60" fill="#FFFFFF" fill-opacity="0.14" />
+              <defs>
+                <radialGradient id="sunGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(345 52) scale(95)">
+                  <stop stop-color="#FEF9C3" stop-opacity="0.9"/>
+                  <stop offset="1" stop-color="#FDE047" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+            </svg>`;
+        case 'partly':
+          return `
+            <svg class="anim-cloud-drift absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 430 250" fill="none" preserveAspectRatio="xMidYMid slice">
+              <circle cx="330" cy="58" r="54" fill="#FDE047" fill-opacity="0.55" />
+              <path d="M70 128h140a36 36 0 0 0 4-71.8A52 52 0 0 0 112 48a42 42 0 0 0-42 80Z" fill="#FFFFFF" fill-opacity="0.34"/>
+              <path d="M225 148h155a30 30 0 0 0 3-59.8A44 44 0 0 0 296 80a36 36 0 0 0-71 68Z" fill="#FFFFFF" fill-opacity="0.26"/>
+            </svg>`;
+        case 'rain':
+          return `
+            <svg class="anim-rain-fall absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 430 250" fill="none" preserveAspectRatio="xMidYMid slice">
+              <path d="M55 96h165a38 38 0 0 0 4-75.8A56 56 0 0 0 114 14a44 44 0 0 0-59 82Z" fill="#CBD5E1" fill-opacity="0.22"/>
+              <g stroke="#E0F2FE" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45">
+                <line x1="90" y1="115" x2="78" y2="148"/>
+                <line x1="150" y1="102" x2="138" y2="135"/>
+                <line x1="215" y1="120" x2="203" y2="153"/>
+                <line x1="285" y1="95" x2="273" y2="128"/>
+                <line x1="345" y1="112" x2="333" y2="145"/>
+              </g>
+            </svg>`;
+        case 'breezy':
+          return `
+            <svg class="anim-cloud-drift absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 430 250" fill="none" preserveAspectRatio="xMidYMid slice">
+              <path d="M-20 92 C 90 62, 190 122, 310 86 S 420 74, 460 94" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round"/>
+              <path d="M-10 124 C 110 98, 220 148, 340 112 S 430 104, 460 120" stroke="#CCFBF1" stroke-width="2.5" stroke-opacity="0.4" stroke-linecap="round"/>
+              <circle cx="320" cy="64" r="70" fill="#FFFFFF" fill-opacity="0.14"/>
+            </svg>`;
+        case 'sunset':
+          return `
+            <svg class="anim-sun-rays absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 430 250" fill="none" preserveAspectRatio="xMidYMid slice">
+              <circle cx="215" cy="135" r="110" fill="#FDBA74" fill-opacity="0.42"/>
+              <circle cx="215" cy="135" r="62" fill="#FEF08A" fill-opacity="0.45"/>
+            </svg>`;
+        case 'starry':
+        default:
+          return `
+            <svg class="anim-sun-rays absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 430 250" fill="none" preserveAspectRatio="xMidYMid slice">
+              <circle cx="330" cy="62" r="46" fill="#C7D2FE" fill-opacity="0.22"/>
+              <path d="M92 52l2.5 7.5L102 62l-7.5 2.5L92 72l-2.5-7.5L82 62l7.5-2.5L92 52Z" fill="#FFFFFF" fill-opacity="0.75"/>
+              <path d="M265 44l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8 1.8-5.2Z" fill="#FFFFFF" fill-opacity="0.65"/>
+              <circle cx="165" cy="84" r="2" fill="#FFFFFF" fill-opacity="0.7"/>
+              <circle cx="365" cy="108" r="2.5" fill="#FFFFFF" fill-opacity="0.6"/>
+            </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & STEP RENDERERS
+    // =========================================================================
+    function goToStep(newStep, dir = 'forward') {
+      state.direction = dir;
+      state.step = newStep;
+      renderApp(true);
+      const content = document.getElementById('wizardContent');
+      if (content) content.scrollTop = 0;
+    }
+
+    function nextStep() {
+      if (state.step === 9 && state.hasDeductions === null) {
+        showToast('Pumili muna kung may C.A. o store items.');
+        return;
+      }
+      if (state.step < 10) {
+        goToStep(state.step + 1, 'forward');
+      }
+    }
+
+    function prevStep() {
+      if (state.step > 0) {
+        goToStep(state.step - 1, 'backward');
+      }
+    }
+
+    function renderProgressBar() {
+      const bar = document.getElementById('progressBar');
+      if (!bar) return;
+      let pillsHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const isActive = i === state.step;
+        const isDone = i < state.step;
+        const widthClass = isActive ? 'w-5 bg-indigo-600' : (isDone ? 'w-2 bg-indigo-400' : 'w-1.5 bg-slate-300/80');
+        pillsHTML += `<span class="h-1.5 rounded-full transition-all duration-300 ${widthClass}"></span>`;
+      }
+      bar.innerHTML = pillsHTML;
+    }
+
+    function renderBottomDock() {
+      const dock = document.getElementById('bottomNavDock');
+      if (!dock) return;
+
+      if (state.step === 0 || state.step === 10) {
+        dock.classList.add('hidden');
+        return;
+      }
+
+      dock.classList.remove('hidden');
+
+      let ctaLabel = 'Next Day';
+      if (state.step >= 1 && state.step <= 6) {
+        ctaLabel = `Next: ${DAY_THEMES[state.step].dayName}`;
+      } else if (state.step === 7) {
+        ctaLabel = 'Review Weekly Shifts';
+      } else if (state.step === 8) {
+        ctaLabel = 'Confirm Schedule';
+      } else if (state.step === 9) {
+        ctaLabel = 'Compute Final Sweldo';
+      }
+
+      dock.innerHTML = `
+        <div class="flex items-center gap-3">
+          <button onclick="prevStep()" aria-label="Previous Step" class="btn-liquid-secondary w-12 h-12 flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button onclick="nextStep()" class="btn-liquid-primary flex-1 h-12 pl-5 pr-2 flex items-center justify-between font-semibold text-sm tracking-tight">
+            <span>${ctaLabel}</span>
+            <span class="btn-chevron-orb">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      `;
+    }
+
+    // STEP 0: Welcome Screen (Matching Attached iPhone Setup Inspo)
+    function renderWelcomeScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between pt-4 pb-6 px-1">
+          <!-- Floating 3D Translucent Glass Card Stack Artwork -->
+          <div class="relative h-64 w-full flex items-center justify-center overflow-visible">
+            <!-- Back Teal-Cyan Glass Card -->
+            <div class="absolute w-52 h-36 rounded-[28px] translate-x-10 translate-y-8 -rotate-12"
+                 style="background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+                        box-shadow: 0 20px 35px -10px rgba(14, 165, 233, 0.35), inset 0 1.5px 1px rgba(255,255,255,0.7);">
+            </div>
+
+            <!-- Middle Deep Indigo Glass Card -->
+            <div class="hero-card-mid absolute w-56 h-40 rounded-[30px] translate-x-7 translate-y-3"
+                 style="background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
+                        box-shadow: 0 22px 40px -12px rgba(67, 56, 202, 0.4), inset 0 1.5px 1px rgba(255,255,255,0.75);">
+            </div>
+
+            <!-- Top Frosted Periwinkle-Blue Glass Payroll Card -->
+            <div class="hero-card-top relative w-60 h-44 rounded-[32px] translate-x-3 -translate-y-2 p-5 flex flex-col justify-between"
+                 style="background: linear-gradient(135deg, rgba(110, 140, 255, 0.96) 0%, rgba(79, 98, 245, 0.94) 100%);
+                        border: 1.5px solid rgba(255, 255, 255, 0.75);
+                        box-shadow: 0 26px 48px -12px rgba(79, 98, 245, 0.45), inset 0 2px 2px rgba(255,255,255,0.85);">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-white/25 text-white text-[10px] font-bold tracking-wider uppercase">
+                  ₱${state.hourlyRate.toFixed(2)} / hr
+                </span>
+                <!-- 4-Point Sparkle Accent matching reference -->
+                <svg class="sparkle-twinkle" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="white" fill-opacity="0.92"/>
+                </svg>
+              </div>
+
+              <!-- Specular Glass Shine Pill -->
+              <div class="w-24 h-8 rounded-2xl bg-white/20 border border-white/30 self-end"></div>
+            </div>
+          </div>
+
+          <!-- Minimalist Left-Aligned Typography matching reference -->
+          <div class="px-2 mt-2">
+            <h1 class="text-[36px] leading-[1.08] font-extrabold tracking-tight text-gray-900">
+              Welcome to<br/>Sweldo
+            </h1>
+            <p class="text-sm text-gray-500 mt-3 leading-relaxed max-w-[280px]">
+              Compute your weekly take-home pay in a matter of seconds with auto DOLE holiday detection.
+            </p>
+
+            <!-- Compact Week Selector & Quick Holiday Week Preset -->
+            <div class="mt-5 liquid-glass rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">Payroll Week Start (Mon)</span>
+                <input type="date" value="${state.weekStart}" onchange="handleWeekStartChange(this.value)"
+                       class="text-xs font-bold text-gray-800 bg-transparent mt-0.5 cursor-pointer" />
+              </div>
+              <select onchange="handlePresetWeek(this.value)" class="text-[11px] font-bold text-indigo-700 bg-indigo-50/90 border border-indigo-200/70 rounded-xl px-2.5 py-1.5 cursor-pointer">
+                <option value="current">Current Week</option>
+                <option value="2026-11-30">Nov 30 (Bonifacio)</option>
+                <option value="2026-12-07">Dec 8 (Holiday)</option>
+                <option value="2026-12-21">Dec 25 (Christmas)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Glossy iOS 27 Pill CTA -->
+          <div class="px-2 mt-6 text-center">
+            <button onclick="goToStep(1, 'forward')" class="btn-liquid-primary w-full h-13 py-3.5 px-6 flex items-center justify-center gap-2.5 text-sm font-bold tracking-tight">
+              <span>Get Started</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </button>
+            <p class="text-[11px] font-semibold text-indigo-600 mt-3">
+              Standard Rate: ₱59.50/hr • 8.5 hrs/shift
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // STEPS 1..7: Apple Music-Style Full-Bleed Atmospheric Weather Hero + Shift Cards
+    function renderDayStep(dayIdx) {
+      const day = state.days[dayIdx];
+      const theme = DAY_THEMES[dayIdx];
+      const mood = WEATHER_MOODS[day.weatherMood] || WEATHER_MOODS[theme.defaultMood];
+      const effHours = getDayEffectiveHours(day);
+      const mult = getDayMultiplier(day);
+      const dayTotal = effHours * state.hourlyRate * mult;
+
+      let miniDots = '';
+      for (let i = 0; i < 7; i++) {
+        miniDots += `<span class="h-1 rounded-full transition-all duration-200 ${i === dayIdx ? 'w-3.5 bg-white' : (i < dayIdx ? 'w-1.5 bg-white/85' : 'w-1.5 bg-white/35')}"></span>`;
+      }
+
+      // DOLE Holiday Banner (Clearly labeled "+100% Double Pay" or "+30% Special Holiday")
+      let holidayBannerHTML = '';
+      if (day.holidayMode !== 'none') {
+        const isRegular = day.holidayMode === 'regular';
+        const rateBadge = isRegular ? '+100% Double Pay' : '+30% Special Holiday';
+        holidayBannerHTML = `
+          <div class="mt-3 rounded-2xl p-3.5 border ${day.holidayApproved ? 'bg-amber-50/95 border-amber-300' : 'bg-slate-50/95 border-slate-200'} transition-colors">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-amber-400/20 text-amber-600 flex items-center justify-center text-sm font-bold shrink-0">★</span>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-gray-900">${escapeHtml(day.holidayName || 'DOLE Accredited Holiday')}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white">${rateBadge}</span>
+                  </div>
+                  <p class="text-[11px] text-gray-600 mt-0.5">Approved ba ng employer ang ${rateBadge} today?</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-2.5 flex gap-2">
+              <button onclick="setHolidayApproval(${dayIdx}, true)"
+                      class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${day.holidayApproved ? 'bg-amber-500 text-white shadow-xs' : 'bg-white text-gray-600 border border-gray-200'}">
+                ✓ Yes, Approved
+              </button>
+              <button onclick="setHolidayApproval(${dayIdx}, false)"
+                      class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${!day.holidayApproved ? 'bg-gray-800 text-white shadow-xs' : 'bg-white text-gray-600 border border-gray-200'}">
+                Regular Rate Only
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Inline Time Editor Panel
+      let timeEditorHTML = '';
+      if (day.shiftType !== 'REST') {
+        timeEditorHTML = `
+          <div class="mt-3 liquid-glass rounded-2xl p-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-semibold text-gray-700">
+                  ${format12Hour(day.timeIn)} – ${format12Hour(day.timeOut)}
+                </span>
+                <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+                  ${effHours} hrs
+                </span>
+              </div>
+              <button onclick="toggleEditTime(${dayIdx})" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 px-2.5 py-1 rounded-lg bg-indigo-50/90">
+                ${day.isEditingTime ? 'Done' : 'Edit Time'}
+              </button>
+            </div>
+
+            ${day.isEditingTime ? `
+              <div class="mt-3 pt-3 border-t border-indigo-100 grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Time In</label>
+                  <input type="time" value="${day.timeIn}" onchange="updateDayTime(${dayIdx}, 'timeIn', this.value)"
+                         class="w-full text-xs font-bold text-gray-800 bg-white border border-indigo-200 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Time Out</label>
+                  <input type="time" value="${day.timeOut}" onchange="updateDayTime(${dayIdx}, 'timeOut', this.value)"
+                         class="w-full text-xs font-bold text-gray-800 bg-white border border-indigo-200 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col">
+          <!-- iOS 27 Apple Music-Style Full-Bleed Atmospheric Weather Hero -->
+          <div class="weather-hero-bleed" style="background: ${mood.skyBg};">
+            ${getAtmosphericArtworkSVG(day.weatherMood)}
+            <div class="weather-hero-dissolve"></div>
+
+            <!-- Top Floating Liquid Glass Controls -->
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <button onclick="prevStep()" aria-label="Back" class="hero-glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+              </button>
+
+              <!-- Centered Step Pill -->
+              <div class="hero-glass-pill px-3 py-1.5 rounded-full flex flex-col items-center gap-1">
+                <span class="text-[10px] font-bold tracking-wider uppercase text-white">Day ${dayIdx + 1} of 7</span>
+                <div class="flex items-center gap-1">${miniDots}</div>
+              </div>
+
+              <!-- Weather Mood Cycle Pill & DOLE Holiday Toggle -->
+              <div class="flex items-center gap-1.5">
+                <button onclick="cycleDayWeather(${dayIdx})" title="Tap to change weather mood"
+                        class="hero-glass-pill px-2.5 h-9 rounded-full text-[11px] font-bold text-white flex items-center gap-1">
+                  <span>${mood.pillText} • ${mood.temp}</span>
+                </button>
+                <button onclick="toggleDayHolidaySim(${dayIdx})" title="Toggle DOLE Holiday"
+                        class="hero-glass-pill w-9 h-9 rounded-full text-xs font-bold ${day.holidayMode !== 'none' ? 'text-amber-300' : 'text-white'} flex items-center justify-center">
+                  ★
+                </button>
+              </div>
+            </div>
+
+            <!-- Lower Centered Day Hero Typography -->
+            <div class="relative z-10 text-center mt-auto pt-4">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/25 border border-white/35 text-white text-[11px] font-semibold mb-1.5">
+                <span>${mood.pillText}</span>
+                <span class="opacity-60">•</span>
+                <span>${day.dateStr}</span>
+              </div>
+              <h2 class="text-[34px] leading-none font-extrabold tracking-tight text-gray-900 drop-shadow-[0_1px_10px_rgba(255,255,255,0.9)]">
+                ${theme.dayName}
+              </h2>
+              <p class="text-xs font-semibold text-gray-600 mt-1.5">Select your shift schedule</p>
+            </div>
+          </div>
+
+          ${holidayBannerHTML}
+
+          <!-- Shift Option Cards (Instant In-Place Selection, Zero Page Slide) -->
+          <div class="mt-2 space-y-2.5">
+            <!-- AM Shift -->
+            <div onclick="selectDayShift(${dayIdx}, 'AM')"
+                 class="liquid-glass liquid-glass-interactive rounded-2xl p-3.5 flex items-center justify-between ${day.shiftType === 'AM' ? 'glass-card-selected' : ''}">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0">
+                  ${getShiftIconSVG('AM', 22)}
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-gray-900">AM Shift</h3>
+                  <p class="text-xs text-gray-500 font-medium">6:00 AM – 2:30 PM (8.5 hrs)</p>
+                </div>
+              </div>
+              <div class="w-6 h-6 rounded-full flex items-center justify-center transition-colors ${day.shiftType === 'AM' ? 'bg-indigo-600 text-white' : 'border-2 border-gray-300 bg-white'}">
+                ${day.shiftType === 'AM' ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </div>
+            </div>
+
+            <!-- PM Shift -->
+            <div onclick="selectDayShift(${dayIdx}, 'PM')"
+                 class="liquid-glass liquid-glass-interactive rounded-2xl p-3.5 flex items-center justify-between ${day.shiftType === 'PM' ? 'glass-card-selected' : ''}">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200/70 flex items-center justify-center shrink-0">
+                  ${getShiftIconSVG('PM', 22)}
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-gray-900">PM Shift</h3>
+                  <p class="text-xs text-gray-500 font-medium">2:30 PM – 11:00 PM (8.5 hrs)</p>
+                </div>
+              </div>
+              <div class="w-6 h-6 rounded-full flex items-center justify-center transition-colors ${day.shiftType === 'PM' ? 'bg-indigo-600 text-white' : 'border-2 border-gray-300 bg-white'}">
+                ${day.shiftType === 'PM' ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </div>
+            </div>
+
+            <!-- Rest Day -->
+            <div onclick="selectDayShift(${dayIdx}, 'REST')"
+                 class="liquid-glass liquid-glass-interactive rounded-2xl p-3.5 flex items-center justify-between ${day.shiftType === 'REST' ? 'glass-card-selected' : ''}">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
+                  ${getShiftIconSVG('REST', 22)}
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-gray-900">Rest Day</h3>
+                  <p class="text-xs text-gray-500 font-medium">Day off • No shift hours</p>
+                </div>
+              </div>
+              <div class="w-6 h-6 rounded-full flex items-center justify-center transition-colors ${day.shiftType === 'REST' ? 'bg-indigo-600 text-white' : 'border-2 border-gray-300 bg-white'}">
+                ${day.shiftType === 'REST' ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+              </div>
+            </div>
+          </div>
+
+          ${timeEditorHTML}
+
+          <!-- Live Day Pay Pill -->
+          <div class="mt-auto pt-3">
+            <div class="liquid-glass rounded-2xl px-4 py-3 flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-500">Estimated ${theme.dayName} Pay</span>
+              <span class="text-base font-extrabold text-indigo-600">${formatPeso(dayTotal)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // STEP 8: Weekly Overview Bento Grid with Sun, Moon & Resting Icons
+    function renderOverviewStep() {
+      const calc = calculateFullPayroll();
+
+      const tilesHTML = calc.dayBreakdown.map((d, idx) => {
+        const shiftLabel = d.shiftType === 'AM' ? 'AM Shift' : (d.shiftType === 'PM' ? 'PM Shift' : 'Rest Day');
+        const holBadge = (d.holidayMode !== 'none' && d.holidayApproved)
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-100 text-amber-800">${d.holidayMode === 'regular' ? '+100% Double' : '+30% Spec'}</span>`
+          : '';
+
+        return `
+          <div onclick="goToStep(${idx + 1}, 'backward')"
+               class="liquid-glass liquid-glass-interactive rounded-2xl p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold text-gray-900">${d.theme.short}</span>
+                <span class="block text-[10px] text-gray-400">${d.shortDate}</span>
+              </div>
+              <div class="w-8 h-8 rounded-xl bg-white shadow-xs flex items-center justify-center">
+                ${getShiftIconSVG(d.shiftType, 18)}
+              </div>
+            </div>
+            <div class="mt-2.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-gray-700">${shiftLabel}</span>
+                ${holBadge}
+              </div>
+              <p class="text-[10px] text-gray-500 mt-0.5">
+                ${d.shiftType === 'REST' ? 'Off Duty' : `${d.hours} hrs • ${formatPeso(d.totalDayPay)}`}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 flex flex-col">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Step 8 • Schedule Summary</span>
+            <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight mt-0.5">Weekly Overview</h2>
+            <p class="text-xs text-gray-500 mt-1">Tap any day tile to edit its shift before confirming.</p>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-2.5">
+            ${tilesHTML}
+          </div>
+
+          <div class="mt-auto pt-4">
+            <div class="liquid-glass rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <span class="block text-[11px] font-semibold text-gray-500">Total Worked Hours</span>
+                <span class="text-lg font-extrabold text-gray-900">${calc.totalHours} hrs</span>
+              </div>
+              <div class="text-right">
+                <span class="block text-[11px] font-semibold text-gray-500">Gross Sweldo</span>
+                <span class="text-lg font-extrabold text-indigo-600">${formatPeso(calc.grossPay)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // STEP 9: C.A. / Store Products Deduction Prompt & Inline Entry
+    function renderCADeductionsStep() {
+      const totalDed = state.deductions.reduce((s, d) => s + (parseFloat(d.amount) || 0), 0);
+
+      const listHTML = state.deductions.length === 0
+        ? `<div class="rounded-2xl bg-white/70 border border-dashed border-indigo-200 p-4 text-center text-xs text-gray-400">
+             Wala pang nakalagay na C.A. o store item. Mag-add sa itaas.
+           </div>`
+        : state.deductions.map(item => `
+            <div class="liquid-glass rounded-2xl px-4 py-2.5 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-gray-900">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] font-semibold text-rose-600">-${formatPeso(item.amount)}</p>
+              </div>
+              <button onclick="removeDeduction(${item.id})" class="w-7 h-7 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">
+                ✕
+              </button>
+            </div>
+          `).join('');
+
+      return `
+        <div class="flex-1 flex flex-col">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Step 9 • Deductions Check</span>
+            <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight mt-0.5 leading-snug">
+              May mga C.A. ba o products na kinuha sa store?
+            </h2>
+            <p class="text-xs text-gray-500 mt-1">
+              Piliin kung may Cash Advance o store items na kailangang ibawas sa sweldo.
+            </p>
+          </div>
+
+          <!-- Instant Yes / No Choice Cards -->
+          <div class="mt-4 grid grid-cols-2 gap-2.5">
+            <div onclick="selectHasDeductions(false)"
+                 class="liquid-glass liquid-glass-interactive rounded-2xl p-3.5 flex flex-col justify-between ${state.hasDeductions === false ? 'glass-card-selected' : ''}">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-sm">
+                  ✓
+                </div>
+                <div class="w-5 h-5 rounded-full flex items-center justify-center ${state.hasDeductions === false ? 'bg-indigo-600 text-white' : 'border-2 border-gray-300 bg-white'}">
+                  ${state.hasDeductions === false ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </div>
+              </div>
+              <div class="mt-3">
+                <h3 class="text-xs font-extrabold text-gray-900">No, Wala</h3>
+                <p class="text-[10px] text-gray-500 mt-0.5">Proceed to Sweldo</p>
+              </div>
+            </div>
+
+            <div onclick="selectHasDeductions(true)"
+                 class="liquid-glass liquid-glass-interactive rounded-2xl p-3.5 flex flex-col justify-between ${state.hasDeductions === true ? 'glass-card-selected' : ''}">
+              <div class="flex items-center justify-between">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-extrabold text-sm">
+                  ₱
+                </div>
+                <div class="w-5 h-5 rounded-full flex items-center justify-center ${state.hasDeductions === true ? 'bg-indigo-600 text-white' : 'border-2 border-gray-300 bg-white'}">
+                  ${state.hasDeductions === true ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </div>
+              </div>
+              <div class="mt-3">
+                <h3 class="text-xs font-extrabold text-gray-900">Yes, May Bawas</h3>
+                <p class="text-[10px] text-gray-500 mt-0.5">Add C.A. / Store items</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Deduction Entry Builder (Revealed immediately when Yes is selected) -->
+          ${state.hasDeductions === true ? `
+            <div class="mt-3.5 liquid-glass rounded-3xl p-4 space-y-2.5">
+              <div class="grid grid-cols-1 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">C.A. / Store Product Name</label>
+                  <input id="caNameInput" type="text" placeholder="e.g. Cash Advance, Snacks, Drinks"
+                         class="w-full text-xs font-semibold text-gray-900 bg-white border border-indigo-100 rounded-xl px-3 py-2" />
+                </div>
+                <div class="flex gap-2">
+                  <div class="flex-1">
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Amount (₱)</label>
+                    <input id="caAmountInput" type="number" step="0.01" min="0" placeholder="0.00"
+                           class="w-full text-xs font-bold text-gray-900 bg-white border border-indigo-100 rounded-xl px-3 py-2" />
+                  </div>
+                  <div class="flex items-end">
+                    <button onclick="addDeductionItem()" class="btn-liquid-primary px-4 py-2 text-xs font-bold h-[34px]">
+                      + Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar pt-1">
+                ${listHTML}
+              </div>
+
+              <div class="pt-2 border-t border-indigo-100 flex items-center justify-between text-xs">
+                <span class="font-semibold text-gray-500">Total Deductions</span>
+                <span class="font-extrabold text-rose-600">-${formatPeso(totalDed)}</span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // STEP 10: Final Sweldo Celebration Screen + Confetti
+    function renderFinalSweldoStep() {
+      const calc = calculateFullPayroll();
+
+      const dailyRows = calc.dayBreakdown.map(d => {
+        const tag = (d.holidayMode !== 'none' && d.holidayApproved)
+          ? `<span class="text-[10px] font-bold text-amber-600 ml-1">(${d.holidayMode === 'regular' ? '+100% Double Pay' : '+30%'})</span>`
+          : '';
+        return `
+          <div class="flex items-center justify-between py-1.5 text-xs border-b border-gray-100 last:border-0">
+            <span class="font-medium text-gray-600">${d.theme.short} (${d.shiftType})${tag}</span>
+            <span class="font-bold text-gray-900">${d.shiftType === 'REST' ? '₱0.00' : formatPeso(d.totalDayPay)}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 flex flex-col justify-between pt-2 pb-4">
+          <div class="text-center">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold mb-2">
+              <span>🎉</span>
+              <span>Congratulations!</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Your Weekly Sweldo</h2>
+            <p class="text-xs text-gray-500 mt-0.5">${state.days[0].shortDate} – ${state.days[6].shortDate}</p>
+          </div>
+
+          <!-- Hero Liquid Glass Net Pay Card -->
+          <div class="my-3.5 rounded-[30px] p-6 text-white relative overflow-hidden"
+               style="background: linear-gradient(135deg, #5B6CF9 0%, #4338CA 100%);
+                      box-shadow: 0 22px 45px -12px rgba(79, 70, 229, 0.45), inset 0 1.5px 1px rgba(255,255,255,0.6);">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-100">Final Take-Home Sweldo</span>
+            <div class="text-4xl font-extrabold tracking-tight mt-1">${formatPeso(calc.netPay)}</div>
+
+            <div class="mt-5 pt-4 border-t border-white/20 grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <span class="block text-[10px] text-indigo-200">Regular (${calc.totalHours}h)</span>
+                <span class="font-bold">${formatPeso(calc.basePayTotal)}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-indigo-200">Holiday Bonus</span>
+                <span class="font-bold text-amber-200">+${formatPeso(calc.holidayPremiumTotal)}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-indigo-200">Deductions</span>
+                <span class="font-bold text-rose-200">-${formatPeso(calc.totalDeductions)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Payslip Breakdown -->
+          <div class="liquid-glass rounded-2xl p-4">
+            <button onclick="toggleBreakdown()" class="w-full flex items-center justify-between text-xs font-bold text-gray-800">
+              <span>Daily & DOLE Holiday Breakdown</span>
+              <span>${state.showBreakdownDetails ? '▲' : '▼'}</span>
+            </button>
+            ${state.showBreakdownDetails ? `
+              <div class="mt-2.5 pt-2 border-t border-gray-100 max-h-40 overflow-y-auto no-scrollbar">
+                ${dailyRows}
+                <div class="flex items-center justify-between pt-2 text-xs font-bold text-gray-800">
+                  <span>Gross Pay</span>
+                  <span>${formatPeso(calc.grossPay)}</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-4 space-y-2.5">
+            <button onclick="copySummaryToClipboard()" class="btn-liquid-primary w-full py-3.5 text-sm font-semibold">
+              Copy Sweldo Payslip
+            </button>
+            <div class="flex gap-2.5">
+              <button onclick="goToStep(8, 'backward')" class="btn-liquid-secondary flex-1 py-3 text-xs font-semibold">
+                Edit Shifts
+              </button>
+              <button onclick="resetWizardPrompt()" class="btn-liquid-secondary flex-1 py-3 text-xs font-semibold text-indigo-600">
+                Start New Week
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Master Render Orchestrator
+    function renderApp(animateTransition = false) {
+      const topNav = document.getElementById('topNav');
+      const content = document.getElementById('wizardContent');
+      if (!content) return;
+
+      if (state.step === 0 || (state.step >= 1 && state.step <= 7)) {
+        topNav.classList.add('hidden');
+      } else {
+        topNav.classList.remove('hidden');
+        renderProgressBar();
+      }
+
+      renderBottomDock();
+
+      let html = '';
+      if (state.step === 0) {
+        html = renderWelcomeScreen();
+      } else if (state.step >= 1 && state.step <= 7) {
+        html = renderDayStep(state.step - 1);
+      } else if (state.step === 8) {
+        html = renderOverviewStep();
+      } else if (state.step === 9) {
+        html = renderCADeductionsStep();
+      } else if (state.step === 10) {
+        html = renderFinalSweldoStep();
+      }
+
+      content.innerHTML = html;
+
+      if (animateTransition) {
+        content.classList.remove('animate-step-forward', 'animate-step-backward');
+        void content.offsetWidth;
+        content.classList.add(state.direction === 'forward' ? 'animate-step-forward' : 'animate-step-backward');
+      }
+
+      if (state.step === 10) {
+        launchConfetti();
+      } else {
+        stopConfetti();
+      }
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE EVENT HANDLERS
+    // =========================================================================
+    function handleWeekStartChange(newDate) {
+      if (!newDate) return;
+      state.weekStart = newDate;
+      initDaysFromWeekStart(newDate);
+      renderApp(false);
+    }
+
+    function handlePresetWeek(val) {
+      const targetDate = val === 'current' ? getMondayOfCurrentWeek() : val;
+      state.weekStart = targetDate;
+      initDaysFromWeekStart(targetDate);
+      renderApp(false);
+    }
+
+    function selectDayShift(dayIdx, shiftType) {
+      const day = state.days[dayIdx];
+      day.shiftType = shiftType;
+      if (shiftType === 'AM') {
+        day.timeIn = '06:00';
+        day.timeOut = '14:30';
+      } else if (shiftType === 'PM') {
+        day.timeIn = '14:30';
+        day.timeOut = '23:00';
+      }
+      renderApp(false);
+    }
+
+    function toggleEditTime(dayIdx) {
+      state.days[dayIdx].isEditingTime = !state.days[dayIdx].isEditingTime;
+      renderApp(false);
+    }
+
+    function updateDayTime(dayIdx, field, val) {
+      if (!val) return;
+      state.days[dayIdx][field] = val;
+      renderApp(false);
+    }
+
+    function setHolidayApproval(dayIdx, approved) {
+      state.days[dayIdx].holidayApproved = approved;
+      renderApp(false);
+    }
+
+    function cycleDayWeather(dayIdx) {
+      const day = state.days[dayIdx];
+      const currentIdx = WEATHER_MOOD_KEYS.indexOf(day.weatherMood);
+      const nextIdx = (currentIdx + 1) % WEATHER_MOOD_KEYS.length;
+      day.weatherMood = WEATHER_MOOD_KEYS[nextIdx];
+      renderApp(false);
+    }
+
+    function toggleDayHolidaySim(dayIdx) {
+      const day = state.days[dayIdx];
+      if (day.holidayMode === 'none') {
+        day.holidayMode = 'regular';
+        day.holidayName = 'DOLE Regular Holiday';
+        day.holidayApproved = true;
+        showToast('Set to DOLE Regular Holiday (+100% Double Pay)');
+      } else if (day.holidayMode === 'regular') {
+        day.holidayMode = 'special';
+        day.holidayName = 'DOLE Special Non-Working Day';
+        day.holidayApproved = true;
+        showToast('Set to Special Non-Working Holiday (+30%)');
+      } else {
+        day.holidayMode = 'none';
+        day.holidayName = '';
+        day.holidayApproved = false;
+        showToast('Holiday cleared (Regular Rate)');
+      }
+      renderApp(false);
+    }
+
+    function selectHasDeductions(val) {
+      state.hasDeductions = val;
+      if (val === false) {
+        state.deductions = [];
+      }
+      renderApp(false);
+    }
+
+    function addDeductionItem() {
+      const nameEl = document.getElementById('caNameInput');
+      const amtEl = document.getElementById('caAmountInput');
+      const name = (nameEl?.value || '').trim() || 'Store Item / C.A.';
+      const amount = parseFloat(amtEl?.value);
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Maglagay ng valid amount (₱).');
+        return;
+      }
+      state.deductions.push({
+        id: Date.now() + Math.random(),
+        name,
+        amount
+      });
+      renderApp(false);
+    }
+
+    function removeDeduction(id) {
+      state.deductions = state.deductions.filter(item => item.id !== id);
+      renderApp(false);
+    }
+
+    function toggleBreakdown() {
+      state.showBreakdownDetails = !state.showBreakdownDetails;
+      renderApp(false);
+    }
+
+    function resetWizardPrompt() {
+      document.getElementById('resetModal')?.classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal')?.classList.add('hidden');
+    }
+
+    function confirmReset() {
+      closeResetModal();
+      state.step = 0;
+      state.hasDeductions = null;
+      state.deductions = [];
+      state.showBreakdownDetails = true;
+      initDaysFromWeekStart(state.weekStart);
+      stopConfetti();
+      renderApp(false);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const pill = document.getElementById('toastPill');
+      const text = document.getElementById('toastText');
+      if (!pill || !text) return;
+      text.textContent = msg;
+      pill.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        pill.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    function copySummaryToClipboard() {
+      const calc = calculateFullPayroll();
+      const lines = [
+        `SWELDO PAYSLIP (${state.days[0].shortDate} - ${state.days[6].shortDate})`,
+        `Total Hours: ${calc.totalHours} hrs @ ₱${state.hourlyRate.toFixed(2)}/hr`,
+        `Regular Pay: ${formatPeso(calc.basePayTotal)}`,
+        `DOLE Holiday Bonus: +${formatPeso(calc.holidayPremiumTotal)}`,
+        `Gross Pay: ${formatPeso(calc.grossPay)}`,
+        `Deductions (C.A./Store): -${formatPeso(calc.totalDeductions)}`,
+        `FINAL TAKE-HOME SWELDO: ${formatPeso(calc.netPay)}`
+      ];
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Sweldo payslip copied to clipboard!');
+    }
+
+    // =========================================================================
+    // 7. 60FPS CANVAS CONFETTI ENGINE
+    // =========================================================================
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#5B6CF9', '#38BDF8', '#34D399', '#FBBF24', '#F472B6', '#A78BFA'];
+      confettiParticles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.2 + Math.random() * 3.2,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        vRot: -4 + Math.random() * 8
+      }));
+
+      cancelAnimationFrame(confettiAnimId);
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y > canvas.height) {
+            p.y = -12;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiAnimId);
+      const canvas = document.getElementById('confettiCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // Immediate Render on Script Execution & DOMContentLoaded
+    renderApp(false);
+    window.addEventListener('DOMContentLoaded', () => renderApp(false));
+  </script>
+</body>
+</html>
